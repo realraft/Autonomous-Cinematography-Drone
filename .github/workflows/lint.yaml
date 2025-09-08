@@ -1,0 +1,31 @@
+name: Lint & Test
+
+on: [pull_request, push]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Python linting
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install deps
+        run: pip install black flake8
+
+      - name: Run Black
+        run: black --check src/python
+
+      - name: Run Flake8
+        run: flake8 src/python
+
+      # C++ linting
+      - name: Install clang-format
+        run: sudo apt-get install -y clang-format
+
+      - name: Run clang-format check
+        run: clang-format --dry-run --Werror $(find src/cpp -name '*.cpp' -o -name '*.hpp')
